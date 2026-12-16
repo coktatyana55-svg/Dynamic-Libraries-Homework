@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Geometry/Geometry.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="../TextTools/TextTools.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="../Contacts/Contacts.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="../FileTools/FileTools.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+  <Target Name="CopyLibraries" AfterTargets="Build">
+    <MSBuild Projects="@(ProjectReference)" Targets="GetTargetPath"
+             Properties="Configuration=$(Configuration);Platform=AnyCPU">
+      <Output TaskParameter="TargetOutputs" ItemName="Libraries" />
+    </MSBuild>
+    <Copy SourceFiles="@(Libraries)" DestinationFolder="$(TargetDir)Libraries" />
+  </Target>
+  <Target Name="PublishLibraries" AfterTargets="Publish">
+    <ItemGroup>
+      <PublishedLibraries Include="$(TargetDir)Libraries/*.dll" />
+    </ItemGroup>
+    <Copy SourceFiles="@(PublishedLibraries)" DestinationFolder="$(PublishDir)Libraries" />
+  </Target>
+</Project>
